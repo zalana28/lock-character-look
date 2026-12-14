@@ -21,6 +21,11 @@ for (const section of ["REFERENCE SHEET", "SCENE TEMPLATE", "CONTINUITY", "VOICE
   if (!entry.includes(section)) throw new Error(`missing required section: ${section}`);
 }
 
+// Parent review pass: also bound the UTF-8 byte size, since the arrows
+// in FIXES are multi-byte and the sealed scorer reads raw bytes first.
+const bytes = Buffer.byteLength(entry, "utf8");
+if (bytes > 4096) throw new Error(`entry is ${bytes} bytes, sanity cap is 4096`);
+
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), entry, "utf8");
